@@ -618,5 +618,12 @@ $resultAhli = mysqli_query($koneksi, $queryAhli);
 <script src="script.js?v=999"></script>
 <script type="module" src="firebase-config.js"></script>
 
+<?php if(isset($_SESSION['notif_pesan'])): ?>
+    <script>
+        // Ini PHP yang manggil fungsi JS lo
+        showToast("<?php echo $_SESSION['notif_pesan']; ?>", "success");
+    </script>
+    <?php unset($_SESSION['notif_pesan']); // Hapus suratnya biar nggak muncul lagi kalau di-refresh ?>
+<?php endif; ?>
 </body>
 </html>

@@ -1,3 +1,4 @@
+<!--proses_simpan.php-->
 <?php
 
 session_start();
@@ -35,7 +36,8 @@ $folders = [
     'uploads/foto',
     'uploads/ijazah',
     'uploads/sertifikasi',
-    'uploads/referensi'
+    'uploads/referensi',
+    'uploads/dokumen'
 ];
 
 foreach($folders as $folder){
@@ -50,6 +52,7 @@ foreach($folders as $folder){
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
     
     mysqli_begin_transaction($koneksi);
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
     try {
 
@@ -99,6 +102,10 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
         $npwp = mysqli_real_escape_string($koneksi, $_POST['npwp'] ?? '');
         $nik = mysqli_real_escape_string($koneksi, $_POST['nik'] ?? '');
+        // 2) ambil input baru
+        $bpjs = mysqli_real_escape_string($koneksi, $_POST['bpjs'] ?? '');
+        $pendidikan_terakhir = mysqli_real_escape_string($koneksi, $_POST['pendidikan_terakhir'] ?? '');
+        $course_singkat = mysqli_real_escape_string($koneksi, $_POST['course_singkat'] ?? '');
         $alamat_lengkap = mysqli_real_escape_string($koneksi, $_POST['alamat_lengkap'] ?? '');
 
         // =========================
@@ -135,6 +142,55 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
             move_uploaded_file($_FILES['file_foto']['tmp_name'], 'uploads/foto/' . $foto_name);
         }
 
+        // 3) upload dokumen pendukung
+        $file_ktp = '';
+        if(!empty($_FILES['file_ktp']['name'])){
+            $ext = pathinfo($_FILES['file_ktp']['name'], PATHINFO_EXTENSION);
+            $file_ktp = "KTP-" . $id_pekerja . "-" . time() . "." . $ext;
+
+            if(!in_array(strtolower($ext), $allowed_docs)){
+                throw new Exception("Format file KTP tidak didukung");
+            }
+
+            if($_FILES['file_ktp']['size'] > 5 * 1024 * 1024){
+                throw new Exception("Ukuran file KTP maksimal 5MB");
+            }
+
+            move_uploaded_file($_FILES['file_ktp']['tmp_name'], 'uploads/dokumen/' . $file_ktp);
+        }
+
+        $file_npwp = '';
+        if(!empty($_FILES['file_npwp']['name'])){
+            $ext = pathinfo($_FILES['file_npwp']['name'], PATHINFO_EXTENSION);
+            $file_npwp = "NPWP-" . $id_pekerja . "-" . time() . "." . $ext;
+
+            if(!in_array(strtolower($ext), $allowed_docs)){
+                throw new Exception("Format file NPWP tidak didukung");
+            }
+
+            if($_FILES['file_npwp']['size'] > 5 * 1024 * 1024){
+                throw new Exception("Ukuran file NPWP maksimal 5MB");
+            }
+
+            move_uploaded_file($_FILES['file_npwp']['tmp_name'], 'uploads/dokumen/' . $file_npwp);
+        }
+
+        $file_spt = '';
+        if(!empty($_FILES['file_spt']['name'])){
+            $ext = pathinfo($_FILES['file_spt']['name'], PATHINFO_EXTENSION);
+            $file_spt = "SPT-" . $id_pekerja . "-" . time() . "." . $ext;
+
+            if(!in_array(strtolower($ext), $allowed_docs)){
+                throw new Exception("Format file SPT tidak didukung");
+            }
+
+            if($_FILES['file_spt']['size'] > 5 * 1024 * 1024){
+                throw new Exception("Ukuran file SPT maksimal 5MB");
+            }
+
+            move_uploaded_file($_FILES['file_spt']['tmp_name'], 'uploads/dokumen/' . $file_spt);
+        }
+
         // =========================
         // INSERT DATA UTAMA
         // =========================
@@ -149,8 +205,14 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 email,
                 npwp,
                 nik,
+                bpjs,
+                pendidikan_terakhir,
+                course_singkat,
                 alamat_lengkap,
-                file_foto
+                file_foto,
+                file_ktp,
+                file_npwp,
+                file_spt
             ) VALUES (
                 '$id_pekerja',
                 '$nama',
@@ -161,8 +223,14 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 '$email',
                 '$npwp',
                 '$nik',
+                '$bpjs',
+                '$pendidikan_terakhir',
+                '$course_singkat',
                 '$alamat_lengkap',
-                '$foto_name'
+                '$foto_name',
+                '$file_ktp',
+                '$file_npwp',
+                '$file_spt'
             )
         ");
 
@@ -233,8 +301,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                     // Gunakan tanggal infinity untuk tipe data DATE di DB
                     $masa_berlaku = '9999-12-31'; 
                     
-                    // Catatan: Kalau tipe data DB kamu ternyata VARCHAR, 
-                    // kamu bisa ganti jadi: $masa_berlaku = 'Seumur Hidup';
                 } else {
                     $masa_berlaku = mysqli_real_escape_string($koneksi, $input_masa_berlaku);
                 }
@@ -267,24 +333,49 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         }
 
         // =========================
-        // INSERT PENGALAMAN (Tetap pakai jabatan_perusahaan)
+        // INSERT PENGALAMAN
         // =========================
+        $id_pengalaman_list = [];
+
         if(isset($_POST['nama_perusahaan'])){
+
             foreach($_POST['nama_perusahaan'] as $key => $value){
-                $nama_perusahaan = mysqli_real_escape_string($koneksi, $_POST['nama_perusahaan'][$key]);
-                $jabatan_perusahaan = mysqli_real_escape_string($koneksi, $_POST['jabatan_perusahaan'][$key]);
-                $tanggal_mulai = mysqli_real_escape_string($koneksi, $_POST['tanggal_mulai'][$key]);
-                $tanggal_selesai = mysqli_real_escape_string($koneksi, $_POST['tanggal_selesai'][$key]);
-                $deskripsi_tugas = mysqli_real_escape_string($koneksi, $_POST['deskripsi_tugas'][$key]);
+
+                $nama_perusahaan = mysqli_real_escape_string($koneksi, $_POST['nama_perusahaan'][$key] ?? '');
+                $jabatan_perusahaan = mysqli_real_escape_string($koneksi, $_POST['jabatan_perusahaan'][$key] ?? '');
+                $pemberi_tugas = mysqli_real_escape_string($koneksi, $_POST['pemberi_tugas'][$key] ?? '');
+                $lokasi_pekerjaan = mysqli_real_escape_string($koneksi, $_POST['lokasi_pekerjaan'][$key] ?? '');
+                $tanggal_mulai = mysqli_real_escape_string($koneksi, $_POST['tanggal_mulai'][$key] ?? '');
+                $tanggal_selesai = mysqli_real_escape_string($koneksi, $_POST['tanggal_selesai'][$key] ?? '');
+                $deskripsi_tugas = mysqli_real_escape_string($koneksi, $_POST['deskripsi_tugas'][$key] ?? '');
 
                 $insert_pengalaman = mysqli_query($koneksi, "
-                    INSERT INTO pengalaman_kerja (id_ahli, nama_perusahaan, jabatan_perusahaan, tanggal_mulai, tanggal_selesai, deskripsi_tugas) 
-                    VALUES ('$id_ahli', '$nama_perusahaan', '$jabatan_perusahaan', '$tanggal_mulai', '$tanggal_selesai', '$deskripsi_tugas')
+                    INSERT INTO pengalaman_kerja (
+                        id_ahli, 
+                        nama_perusahaan, 
+                        jabatan_perusahaan,
+                        pemberi_tugas,
+                        lokasi_pekerjaan, 
+                        tanggal_mulai, 
+                        tanggal_selesai, 
+                        deskripsi_tugas
+                    ) VALUES (
+                        '$id_ahli', 
+                        '$nama_perusahaan', 
+                        '$jabatan_perusahaan',
+                        '$pemberi_tugas', 
+                        '$lokasi_pekerjaan', 
+                        '$tanggal_mulai', 
+                        '$tanggal_selesai', 
+                        '$deskripsi_tugas'
+                    )
                 ");
 
                 if(!$insert_pengalaman){
                     throw new Exception("ERROR PENGALAMAN: " . mysqli_error($koneksi));
                 }
+
+                $id_pengalaman_list[$key] = mysqli_insert_id($koneksi);
             }
         }
 
@@ -292,13 +383,20 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         // INSERT REFERENSI
         // =========================
         if(isset($_POST['nama_pemberi_referensi'])){
+
             foreach($_POST['nama_pemberi_referensi'] as $key => $value){
-                $nama_pemberi_referensi = mysqli_real_escape_string($koneksi, $_POST['nama_pemberi_referensi'][$key]);
-                $jabatan_pemberi = mysqli_real_escape_string($koneksi, $_POST['jabatan_pemberi'][$key]);
-                $kontak_pemberi = mysqli_real_escape_string($koneksi, $_POST['kontak_pemberi'][$key]);
+
+                $id_pengalaman = $id_pengalaman_list[$key] ?? 0;
+                if(empty($id_pengalaman)){
+                    throw new Exception("ID pengalaman untuk referensi ke-$key tidak ditemukan");
+                }
+
+                $nama_pemberi_referensi = mysqli_real_escape_string($koneksi, $_POST['nama_pemberi_referensi'][$key] ?? '');
+                $jabatan_pemberi = mysqli_real_escape_string($koneksi, $_POST['jabatan_pemberi'][$key] ?? '');
 
                 $referensi_file = '';
-                if(!empty($_FILES['file_referensi']['name'][$key])){
+
+                if(!empty($_FILES['file_referensi']['name'][$key] ?? '')){
                     $ext = pathinfo($_FILES['file_referensi']['name'][$key], PATHINFO_EXTENSION);
                     $referensi_file = "REFERENSI-" . $id_pekerja . "-" . $key . "-" . time() . "." . $ext;
 
@@ -310,12 +408,26 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                         throw new Exception("Ukuran file referensi maksimal 5MB");
                     }
 
-                    move_uploaded_file($_FILES['file_referensi']['tmp_name'][$key], 'uploads/referensi/' . $referensi_file);
+                    move_uploaded_file(
+                        $_FILES['file_referensi']['tmp_name'][$key],
+                        'uploads/referensi/' . $referensi_file
+                    );
                 }
 
                 $insert_referensi = mysqli_query($koneksi, "
-                    INSERT INTO referensi (id_ahli, nama_pemberi_referensi, jabatan_pemberi, kontak_pemberi, file_referensi) 
-                    VALUES ('$id_ahli', '$nama_pemberi_referensi', '$jabatan_pemberi', '$kontak_pemberi', '$referensi_file')
+                    INSERT INTO referensi (
+                        id_ahli,
+                        id_pengalaman,
+                        nama_pemberi_referensi,
+                        jabatan_pemberi,
+                        file_referensi
+                    ) VALUES (
+                        '$id_ahli',
+                        '$id_pengalaman',
+                        '$nama_pemberi_referensi',
+                        '$jabatan_pemberi',
+                        '$referensi_file'
+                    )
                 ");
 
                 if(!$insert_referensi){
@@ -327,7 +439,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         if($setting['auto_sync'] == 1){
             @file_get_contents("http://localhost/portal-ahli/sync_sheet.php");
         }
-        
+
         mysqli_commit($koneksi);
 
         $_SESSION['toast'] = "Data berhasil ditambahkan";
@@ -335,14 +447,16 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         exit;
 
     } catch (Exception $e){
-        // Kembalikan database ke kondisi awal jika ada proses yang gagal di tengah jalan
+
         mysqli_rollback($koneksi);
 
-        // Ambil pesan error-nya untuk dikirim ke toast component
-        $_SESSION['toast'] = "Gagal: " . $e->getMessage();
-        
-        // Alihkan user kembali ke form pengisian, bukan ke halaman putih kosong!
-        header("Location: " . ($_SERVER['HTTP_REFERER'] ?? 'index.php'));
-        exit;
+        die(
+            "<pre>" .
+            $e->getMessage() .
+            "\n\nFILE : " . $e->getFile() .
+            "\nLINE : " . $e->getLine() .
+            "</pre>"
+        );
     }
+
 }

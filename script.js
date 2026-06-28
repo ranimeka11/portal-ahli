@@ -478,17 +478,16 @@ function addEducation() {
 
     const div = document.createElement('div');
     div.className = 'dynamic-entry-item'; 
+    div.style = "border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 20px; position: relative;";
 
-    // Menggunakan ID unik agar tidak bentrok antar baris
     const uniqueId = Date.now();
     div.innerHTML = `
-
-        <button type="button" class="btn-remove-entry" onclick="this.closest('.dynamic-entry-item').remove(); updatePendidikanTerakhir();" title="Hapus">
+        <button type="button" class="btn-remove-entry" onclick="this.closest('.dynamic-entry-item').remove(); updatePendidikanTerakhir();" title="Hapus" style="position: absolute; right: 15px; top: 15px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
         </button>
 
-        <div class="entry-header">
-            <span class="entry-badge">Riwayat Pendidikan</span>
+        <div class="entry-header" style="margin-bottom: 15px;">
+            <span class="entry-badge" style="background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;">Riwayat Pendidikan</span>
         </div>
         
         <div class="grid-form">
@@ -497,7 +496,8 @@ function addEducation() {
                 <select name="jenjang[]" required>
                     <option value="SD">SD / Sederajat</option>
                     <option value="SMP">SMP / Sederajat</option>
-                    <option value="SMA">SMA / SMK / Sederajat</option>
+                    <option value="SMA">SMA / Sederajat</option>
+                    <option value="SMK">SMK / Sederajat</option>
                     <option value="D3">Diploma (D3)</option>
                     <option value="S1">Sarjana (S1)</option>
                     <option value="S2">Magister (S2)</option>
@@ -522,6 +522,8 @@ function addEducation() {
 
             <div class="form-group full-width">
                 <label>Lampiran Ijazah (PDF/JPG)</label>
+                <input type="hidden" name="old_file_ijazah[]" value="">
+                
                 <div class="custom-file-uploader-box">
                     <input type="file" id="file-ijazah-${uniqueId}" name="file_ijazah[]" style="display: none;" onchange="updateFileName(this)" required>
                     <label for="file-ijazah-${uniqueId}" class="btn-upload-primary">Pilih File</label>
@@ -531,15 +533,7 @@ function addEducation() {
         </div>
     `;
     
-    div.querySelectorAll('.fresh-input').forEach(input => {
-        if (input.tagName === 'SELECT') {
-            input.selectedIndex = 0;
-        } else {
-            input.value = "";
-        }
-    });
     container.appendChild(div);
-
     updatePendidikanTerakhir();
 }
 
@@ -548,6 +542,7 @@ const jenjangWeight = {
     "SD": 1,
     "SMP": 2,
     "SMA": 3,
+    "SMK": 3,
     "D3": 4,
     "S1": 5,
     "S2": 6,
@@ -595,32 +590,37 @@ if (eduContainer) {
     eduContainer.addEventListener('change', updatePendidikanTerakhir);
 }
 
+document.addEventListener('DOMContentLoaded', () => {
+    updatePendidikanTerakhir();
+});
+
 function addCertification() {
     const container = document.getElementById('cert-container');
     if (!container) return;
 
     const div = document.createElement('div');
     div.className = 'dynamic-entry-item'; 
+    div.style = "border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 20px; position: relative;";
     
-    const uniqueId = Date.now(); // Gunakan timestamp ini untuk ID unik
+    const uniqueId = Date.now();
     div.innerHTML = `
-        <button type="button" class="btn-remove-entry" onclick="this.closest('.dynamic-entry-item').remove()" title="Hapus">
+        <button type="button" class="btn-remove-entry" onclick="this.closest('.dynamic-entry-item').remove()" title="Hapus" style="position: absolute; right: 15px; top: 15px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
         </button>
 
-        <div class="entry-header">
-            <span class="entry-badge">Sertifikasi / Lisensi</span>
+        <div class="entry-header" style="margin-bottom: 15px;">
+            <span class="entry-badge" style="background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;">Sertifikasi / Lisensi</span>
         </div>
         
         <div class="grid-form">
             <div class="form-group">
                 <label>Nama Sertifikat</label>
-                <input type="text" name="nama_sertifikasi[]" class="fresh-input" placeholder="Contoh: Ahli K3 Konstruksi" required>
+                <input type="text" name="nama_sertifikasi[]" placeholder="Contoh: Ahli K3 Konstruksi" required>
             </div>
             
             <div class="form-group">
                 <label>Lembaga Penerbit</label>
-                <input type="text" name="penerbit[]" class="fresh-input" placeholder="Contoh: BNSP / Kemnaker" required>
+                <input type="text" name="penerbit[]" placeholder="Contoh: BNSP / Kemnaker" required>
             </div>
             
             <div class="form-group">
@@ -630,8 +630,7 @@ function addCertification() {
 
             <div class="form-group">
                 <label>MASA BERLAKU</label>
-
-                <div class="masa-berlaku-row">
+                <div class="masa-berlaku-row" style="display: flex; gap: 10px;">
                     <select class="form-control select-durasi" onchange="calculateExpiry(this)">
                         <option value="">-- Pilih Masa Berlaku --</option>
                         <option value="lifetime">Seumur Hidup</option>
@@ -650,35 +649,37 @@ function addCertification() {
 
             <div class="form-group full-width">
                 <label>Lampiran Sertifikat (PDF/JPG)</label>
+                <input type="hidden" name="old_file_sertifikat[]" value="">
+                
                 <div class="custom-file-uploader-box">
-                    <input type="file" id="file-sertifikat-${uniqueId}" name="file_sertifikat[]" style="display: none;" onchange="updateFileName(this)">
+                    <input type="file" id="file-sertifikat-${uniqueId}" name="file_sertifikat[]" style="display: none;" onchange="updateFileName(this)" required>
                     <label for="file-sertifikat-${uniqueId}" class="btn-upload-primary">Pilih File</label>
                     <span class="display-filename-info">Belum ada file dipilih</span>
                 </div>
             </div>
         </div>
     `;
-    div.querySelectorAll('.fresh-input').forEach(input => {
-        input.value = "";
-    });
+    
     container.appendChild(div);
 }
 
 function addWorkExperience() {
-    const container = document.getElementById('work-container'); // Sesuaikan dengan ID container lo
+    const container = document.getElementById('work-container');
     if (!container) return;
 
     const div = document.createElement('div');
-    div.className = 'dynamic-entry-item'; // Class card utama pengalaman
-    const uniqueId = Date.now(); // Biar ID input file unik tiap kali klik tambah
+    div.className = 'dynamic-entry-item'; 
+    div.style = "border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 20px; position: relative;";
+    
+    const uniqueId = Date.now();
 
     div.innerHTML = `
-        <button type="button" class="btn-remove-entry" onclick="this.closest('.dynamic-entry-item').remove()" title="Hapus">
+        <button type="button" class="btn-remove-entry" onclick="this.closest('.dynamic-entry-item').remove()" title="Hapus" style="position: absolute; right: 15px; top: 15px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
         </button>
 
-        <div class="entry-header">
-            <span class="entry-badge">Pengalaman Kerja</span>
+        <div class="entry-header" style="margin-bottom: 15px;">
+            <span class="entry-badge" style="background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;">Pengalaman Kerja</span>
         </div>
         
         <div class="grid-form">
@@ -713,12 +714,12 @@ function addWorkExperience() {
                 <textarea name="deskripsi_tugas[]" class="fresh-input" rows="3" placeholder="Jelaskan tugas dan tanggung jawab kamu..."></textarea>
             </div>
 
-            <div class="reference-sub-section full-width">
-                <div class="entry-header sub-reference-header">
-                    <span class="entry-badge">Referensi & Verifikasi</span>
+            <div class="reference-sub-section full-width" style="margin-top: 15px; border-top: 1px dashed #cbd5e1; padding-top: 15px;">
+                <div class="entry-header sub-reference-header" style="margin-bottom: 15px;">
+                    <span class="entry-badge" style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;">Referensi & Verifikasi</span>
                 </div>
                 
-                <div class="inner-grid">
+                <div class="inner-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                     <div class="form-group">
                         <label>NAMA PEMBERI REFERENSI</label>
                         <input type="text" name="nama_pemberi_referensi[]" class="fresh-input" placeholder="Contoh: Nama Atasan / HRD / Klien">
@@ -727,8 +728,10 @@ function addWorkExperience() {
                         <label>JABATAN PEMBERI</label>
                         <input type="text" name="jabatan_pemberi[]" class="fresh-input" placeholder="Contoh: Manager Proyek / Direktur">
                     </div>
-                    <div class="form-group full-width">
+                    <div class="form-group full-width" style="grid-column: 1 / -1;">
                         <label>FILE REFERENSI (PDF/JPG)</label>
+                        <input type="hidden" name="old_file_referensi[]" value="">
+                        
                         <div class="custom-file-uploader-box">
                             <input type="file" id="file-referensi-${uniqueId}" name="file_referensi[]" style="display: none;" onchange="updateFileName(this)">
                             <label for="file-referensi-${uniqueId}" class="btn-upload-primary">Pilih File</label>
@@ -740,8 +743,6 @@ function addWorkExperience() {
         </div>
     `;
 
-    // Reset nilai inputan baru (jika ada sisa clone) lalu append ke container
-    div.querySelectorAll('.fresh-input').forEach(input => { if(input.type !== 'date') input.value = ""; });
     container.appendChild(div);
 }
 
@@ -750,14 +751,6 @@ function removeSection(id) {
     const element = document.getElementById(id);
     element.remove();
 }
-
-// Panggil sekali pas halaman loading biar muncul 1 form awal
-document.addEventListener('DOMContentLoaded', function() {
-    addDataDiri();
-    addEducation();
-    addCertification();
-    addWorkExperience();
-});
 
 // TOMBOL BALIK
 function goBackPage(targetPage){
@@ -1598,4 +1591,3 @@ function triggerExpiryRecalc(tglTerbitElement) {
         calculateExpiry(selectDurasi);
     }
 }
-

@@ -474,7 +474,6 @@ RESPONSIVE
     justify-content: space-between; /* Lempar tanggal ke pojok kanan */
     align-items: flex-start;
     gap: 24px; /* Jarak aman biar ga dempetan */
-    margin-bottom: 14px;
 }
 
 .tl-header-left {
@@ -748,13 +747,6 @@ RESPONSIVE
     gap: 16px;
 }
 
-/* Bagian Footer & Button */
-.ref-action-footer {
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid #f1f5f9;
-}
-
 .ref-no-file {
     display: block;
     text-align: center;
@@ -831,13 +823,6 @@ RESPONSIVE
     font-size: 13.5px;
     font-weight: 600;
     flex-grow: 1; /* Menghabiskan sisa space kotak ke arah kanan */
-}
-
-/* Footer & Button Dokumen */
-.ref-action-footer {
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid #f1f5f9;
 }
 
 .btn-document {
@@ -1052,7 +1037,6 @@ RESPONSIVE
 .ref-action-footer {
     margin-top: auto;
     padding-top: 12px;
-    border-top: 1px dashed #e2e8f0;
 }
 
 .btn-document {
@@ -1062,19 +1046,17 @@ RESPONSIVE
     gap: 6px;
     width: 100%;
     padding: 8px 12px;     /* Pendekin tinggi tombolnya */
-    background: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
-    color: #475569;        /* Warna default dibikin netral abu-abu dulu */
     font-size: 0.8rem;
     font-weight: 500;
     text-decoration: none;
     transition: all 0.2s ease;
+    background: #f0fff4;
+    color: #3b82f6;
 }
 
 .btn-document:hover {
-    background: #eff6ff;
-    border-color: #3b82f6;
     color: #2563eb;        /* Pas di-hover baru berubah jadi biru aksen */
 }
 
@@ -1215,5 +1197,469 @@ RESPONSIVE
 /* Opsional: Biar jarak dari header ke card grid nggak terlalu rapet */
 .section-referensi .card-header {
     margin-bottom: 20px; 
+}
+
+/* Styling untuk indikator file di dalam grid */
+.file-indicator {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+/* Status: ADA FILE (Hijau) */
+.file-indicator.ready {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: #f0fff4;
+}
+
+/* Status: KOSONG (Abu-abu) */
+.file-indicator.empty {
+    border-color: #cbd5e0;
+    color: #718096;
+    background: #f7fafc;
+    cursor: default;
+}
+
+/* Pastikan grid utama kamu menggunakan 3 kolom */
+.data-pribadi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+/* Helper untuk baris terakhir */
+.dp-span-2 { grid-column: span 2; }
+.dp-span-1 { grid-column: span 1; }
+
+/* Badge File */
+.file-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 0.7rem !important;
+    font-weight: 700;
+    text-transform: uppercase !important;
+    border-radius: 4px;
+    text-decoration: none;
+    margin-left: 12px;
+    border: 1px solid #cbd5e0;
+}
+.file-badge.ready {
+    background: #f0fff4;
+    border-color: #3b82f6;
+    color: #3b82f6;
+    border: 1px solid #cbd5e1;
+    letter-spacing: 0.5px !important;
+}
+
+.file-badge-spt.ready {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 0.7rem !important;
+    font-weight: 700;
+    text-transform: uppercase !important;
+    border-radius: 4px;
+    text-decoration: none;
+    background: #f0fff4;
+    border-color: #3b82f6;
+    color: #3b82f6;
+    border: 1px solid #cbd5e1;
+    letter-spacing: 0.5px !important;
+    margin: 0%;
+}
+
+.file-badge-spt.none { 
+    background: #f7fafc; 
+    border: 1px dashed #cbd5e0 !important;
+    border-color: #cbd5e0; 
+    color: #a0aec0; 
+
+    display: inline-block; 
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    
+    /* Positioning */
+    text-align: left;
+}
+
+.file-badge.none {
+    /* Layout */
+    display: inline-block !important; 
+    margin-left: 12px;
+    
+    /* Visual */
+    background: #f8fafc !important;
+    color: #94a3b8 !important;
+    border: 1px dashed #cbd5e0 !important;
+    
+    /* Padding & Font */
+    padding: 3px 10px !important;
+    border-radius: 5px !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    
+    /* Positioning */
+    text-align: left !important;
+}
+
+/* Badge Jenjang yang di-highlight */
+.badge-jenjang {
+    background-color: #e0e7ff; /* Warna soft indigo */
+    color: #4338ca;            /* Warna teks lebih gelap agar kontras */
+    padding: 5px 12px;
+    border-radius: 8px;        /* Corner membulat biar modern */
+    font-size: 0.85rem;
+    font-weight: 700;          /* Biar tebal dan menonjol */
+    letter-spacing: 0.3px;
+    display: inline-block;
+    border: 1px solid #c7d2fe;
+}
+
+/* Sedikit tambahan agar tabel lebih rapi */
+.table-wrapper {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.perfect-table th {
+    background-color: #f8fafc;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 12px 16px;
+}
+
+/* Badge khusus buat yang Seumur Hidup */
+.badge-lifetime {
+    background-color: #ecfdf5; /* Hijau muda */
+    color: #3b82f6;            /* Hijau tua */
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid #a7f3d0;
+}
+
+/* ==========================================================================
+   PERBAIKAN SPACING & HIGHLIGHT PENGALAMAN (ANTI-NUMPUK)
+   ========================================================================== */
+
+/* 1. Beri ruang di dalam kotak utama agar tidak mepet ke pinggir */
+.tl-content {
+    padding-left: 32px; /* Jarak dari garis timeline */
+    width: 100%;
+}
+
+/* 2. Regangkan area Header (Jabatan & Tanggal) */
+.tl-header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.tl-role-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px 0; /* Jarak ke nama perusahaan */
+    letter-spacing: -0.02em;
+}
+
+.tl-company {
+    font-size: 0.9rem;
+    color: #64748b; /* Warna abu-abu soft biar jabatan lebih menonjol */
+    font-weight: 500;
+}
+
+/* 3. Atur Jarak Deskripsi Tugas */
+.tl-body-content {
+    margin-bottom: 24px !important; /* Kasih gap yang tegas sebelum masuk ke box referensi */
+}
+
+.tl-desc-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    margin-bottom: 10px; 
+}
+
+.tl-desc-text {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #334155;
+    margin: 0;
+}
+
+.ref-embedded-box {
+    background: #f8fafc !important; 
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #3b82f6 !important; 
+    border-radius: 8px;
+    padding: 18px 24px !important; 
+    margin-top: 20px !important; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.ref-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px; 
+}
+
+.ref-name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.ref-job {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.ref-embedded-box {
+    border-left: none !important; 
+    border: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important; 
+    border-radius: 8px;
+    padding: 16px 20px !important;
+}
+
+/* Layout 2 Kolom */
+.exp-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.exp-item, .exp-item-full {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.exp-item-full {
+    width: 100%;
+}
+
+/* Label & Text */
+.exp-item label, .exp-item-full label {
+    font-size: 0.70rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 4px;
+}
+
+.exp-item span, .exp-item-full span {
+    font-size: 0.95rem;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.modern-job-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; 
+    margin-bottom: 16px;
+}
+
+.job-title {
+    font-size: 1.25rem; 
+    font-weight: 700;
+    color: #0f172a; 
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.company-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #3b82f6; 
+}
+
+.reference-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #cbd5e1; 
+}
+
+.ref-title-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: #f1f5f9; 
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px; 
+}
+
+/* Box ala tabel yang clean */
+.reference-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02); 
+}
+
+.ref-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ref-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.ref-role {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.btn-verify {
+    font-size: 0.8rem;
+    color: #3b82f6; 
+    background: transparent;
+    border: 1px solid #bfdbfe;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Container Utama */
+.task-desc-container {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.desc-main-content {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.desc-main-content label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+    letter-spacing: .08em;
+}
+
+.desc-main-content span {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1e293b;
+    line-height: 1.5;
+    display: block;
+}
+
+/* Bagian Referensi (Sub-Section) */
+.ref-sub-section {
+    background-color: #f8fafc;
+    border: 1px dashed #e2e8f0;
+    margin: 0px 20px 20px 20px;
+    padding: 18px 20px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ref-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+    letter-spacing: .08em;
+}
+
+.ref-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.ref-job {
+    font-size: 0.9rem;
+    color: #475569;
+    margin-bottom: 12px;
+}
+
+.btn-document-disabled {
+    font-size: 0.75rem;         
+    color: #64748b;             
+    padding: 4px 10px;          
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;          
+    letter-spacing: 0.01em;    
+}
+
+.empty-ref-state {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: #f8fafc; 
+    border-radius: 8px;
+    border: 1px dashed #cbd5e1; 
+}
+
+.text-muted-italic {
+    color: #94a3b8; 
+    font-size: 0.85rem;
+    font-style: italic;
+    font-weight: 400;
 }
 

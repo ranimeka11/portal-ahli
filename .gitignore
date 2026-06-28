@@ -1,0 +1,12 @@
+# Abaikan konfigurasi database
+config/koneksi.php
+
+# Abaikan file environment (kalau lu nanti pakai .env)
+.env
+
+# Abaikan folder upload (buat jaga-jaga file user tidak ke-upload)
+uploads/
+
+# Abaikan file sistem/editor
+.vscode/
+.DS_Store

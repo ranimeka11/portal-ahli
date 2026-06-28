@@ -1,3 +1,4 @@
+<!-- tambah_ahli.php -->
 <?php
 session_start();
 if(
@@ -588,6 +589,14 @@ $kode_otomatis =
     </div>
 
     <script src="script.js"></script>
-    
+    <script> 
+        // Panggil sekali pas halaman loading biar muncul 1 form awal
+        document.addEventListener('DOMContentLoaded', function() {
+            addDataDiri();
+            addEducation();
+            addCertification();
+            addWorkExperience();
+        });
+    </script>
 </body>
 </html>
